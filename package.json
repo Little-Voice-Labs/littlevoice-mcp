@@ -1,0 +1,22 @@
+{
+  "name": "littlevoice-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server for building apps on the Little Voice speech API",
+  "type": "module",
+  "bin": {
+    "littlevoice-mcp": "src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@littlevoice/sdk": "file:vendor/littlevoice-sdk.tgz",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
