@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "MCP server for building apps on the Little Voice speech API",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "littlevoice-mcp": "src/server.js"

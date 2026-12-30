@@ -41,3 +41,7 @@ scripts/sync-sdks.sh <folder of SDK clones>             # update the bundled SDK
 ```
 
 The TypeScript SDK is bundled in `vendor/`, so installing this server doesn't build it from GitHub.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
