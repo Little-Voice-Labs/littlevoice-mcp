@@ -5,10 +5,9 @@
 set -euo pipefail
 from="$(cd "${1:?usage: scripts/sync-sdks.sh <folder of SDK clones>}" && pwd)"
 cd "$(dirname "$0")/.."
-(cd "$from/typescript" && npm ci --silent && npm pack --silent --pack-destination "$OLDPWD/vendor" >/dev/null)
-mv vendor/littlevoice-sdk-*.tgz vendor/littlevoice-sdk.tgz
+(cd "$from/typescript" && npm ci --silent && npm run --silent build >/dev/null)
+cp "$from/typescript/dist/index.js" "$from/typescript/LICENSE" vendor/littlevoice-sdk/
 for l in typescript python java dotnet; do cp "$from/$l/README.md" "guides/$l.md"; done
 cp "$from/typescript/src/types.ts" guides/result_types.ts
 for l in typescript python java dotnet; do echo "$l $(git -C "$from/$l" rev-parse --short HEAD)"; done > guides/VERSIONS
 cat guides/VERSIONS
-npm install --silent ./vendor/littlevoice-sdk.tgz

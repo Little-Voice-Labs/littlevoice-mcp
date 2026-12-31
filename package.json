@@ -8,6 +8,9 @@
   "bin": {
     "littlevoice-mcp": "src/server.js"
   },
+  "imports": {
+    "#littlevoice-sdk": "./vendor/littlevoice-sdk/index.js"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -17,7 +20,6 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@littlevoice/sdk": "file:vendor/littlevoice-sdk.tgz",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"
   }

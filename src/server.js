@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { APIError, LittleVoiceError } from "@littlevoice/sdk";
+import { APIError, LittleVoiceError } from "#littlevoice-sdk";
 import { connect, loadAudio, SAMPLES, ToolError } from "./api.js";
 
 const INSTRUCTIONS = `Little Voice is a speech API for children's voices. Use this server to build apps on it and to try it on real recordings.
@@ -13,8 +13,11 @@ Before writing code, call get_guide (topic overview, then the SDK for the app's 
 Test with the built-in sample clips (list_samples) before asking anyone to record a child.
 Calls send the recording to the API and use the account's minutes. Scores support a teacher's judgment; never present them as a diagnosis.`;
 
-const HOSTED = `
-This is the hosted server: its audio tools take the built-in sample clips only. To try real recordings, install the local server: https://github.com/Little-Voice-Labs/littlevoice-mcp`;
+// What to do about the hosted server's one limit. Shown up front and when someone names their own file.
+const GO_LOCAL = `The hosted server can't read files on your computer, so it takes the built-in sample clips only. To use your own recordings, run the server on your computer instead (needs Node 20 or later). In Claude Code, with LITTLEVOICE_API_KEY set in your terminal:
+claude mcp remove littlevoice --scope user
+claude mcp add littlevoice --scope user -e 'LITTLEVOICE_API_KEY=\${LITTLEVOICE_API_KEY}' -- npx -y github:Little-Voice-Labs/littlevoice-mcp
+Then start a new session.`;
 
 // Topic -> file in guides/. The language guides are the SDKs' own READMEs (scripts/sync-sdks.sh).
 export const TOPICS = {
@@ -39,8 +42,8 @@ const guard = (fn) => async (args) => {
 
 /** hosted: run for other people over HTTP, so audio_path must never reach this computer's own files. */
 export function createServer({ lv, ready } = connect(), { hosted = false } = {}) {
-  const server = new McpServer({ name: "littlevoice", version: "0.1.0" }, { instructions: hosted ? INSTRUCTIONS + HOSTED : INSTRUCTIONS });
-  const audio_path = hosted ? z.enum(Object.keys(SAMPLES)).describe("A built-in clip (see list_samples)") : z.string().describe("Absolute path to a WAV, FLAC, MP3, M4A, OGG or WebM file on this computer, or a built-in clip such as sample:word");
+  const server = new McpServer({ name: "littlevoice", version: "0.1.0" }, { instructions: hosted ? `${INSTRUCTIONS}\n${GO_LOCAL}` : INSTRUCTIONS });
+  const audio_path = hosted ? z.enum(Object.keys(SAMPLES), { error: GO_LOCAL }).describe("A built-in clip (see list_samples)") : z.string().describe("Absolute path to a WAV, FLAC, MP3, M4A, OGG or WebM file on this computer, or a built-in clip such as sample:word");
   const load = (input) => loadAudio(input, { samplesOnly: hosted });
   const offline = { readOnlyHint: true, openWorldHint: false };
   // Not read-only: a call uploads a recording and uses the account's minutes.

@@ -65,6 +65,7 @@ test("never reads a file on the server", async () => {
   for (const name of ["score_words", "assess_reading", "analyze_explanation", "hear_sounds", "transcribe"]) {
     const r = await c.callTool({ name, arguments: { audio_path: file, text: "ship", passage: "ship" } });
     assert.equal(r.isError, true, name);
+    assert.match(r.content[0].text, /-e 'LITTLEVOICE_API_KEY=\$\{LITTLEVOICE_API_KEY\}' -- npx -y github:/, name); // says how to use real recordings
   }
   assert.equal(seen.length, 0);
   await c.close();

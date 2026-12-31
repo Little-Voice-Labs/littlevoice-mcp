@@ -1,7 +1,7 @@
 // Connects to Little Voice through its TypeScript SDK, and decides which files may be uploaded.
 import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import { LittleVoice, samples } from "@littlevoice/sdk";
+import { LittleVoice, samples } from "#littlevoice-sdk";
 
 const MAX_BYTES = 25 * 1024 * 1024; // the API's own upload limit
 const EXTENSIONS = [".wav", ".flac", ".mp3", ".m4a", ".ogg", ".webm"];
