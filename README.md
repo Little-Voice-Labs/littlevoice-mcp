@@ -39,7 +39,14 @@ If a tool answers "No API key", start Claude from a terminal where `LITTLEVOICE_
 
 Then ask, for example: "Build a web app where a child reads a word aloud and sees which sounds were right."
 
-Claude finds the tools by itself. In Claude Code you can also type `/mcp__littlevoice__build`, whichever server you use.
+Claude finds the tools by itself. To start with `/littlevoice` in Claude Code, add the skill:
+
+```bash
+mkdir -p ~/.claude/skills/littlevoice
+curl -fsSL https://raw.githubusercontent.com/Little-Voice-Labs/littlevoice-mcp/main/skills/littlevoice/SKILL.md -o ~/.claude/skills/littlevoice/SKILL.md
+```
+
+Without the skill, `/mcp__littlevoice__build` does the same for building an app.
 
 ## Privacy
 
