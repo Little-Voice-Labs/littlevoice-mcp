@@ -36,7 +36,7 @@ const post = (headers = {}, body = "{}") => fetch(`${url}/mcp`, { method: "POST"
 test("serves the tools, guides and samples to a client with a key", async () => {
   const c = await open("lv_live_a");
   assert.match(c.getInstructions(), /hosted server/);
-  assert.equal((await c.listTools()).tools.length, 8);
+  assert.equal((await c.listTools()).tools.length, 9);
   assert.match((await c.callTool({ name: "get_guide", arguments: { topic: "overview" } })).content[0].text, /Building on Little Voice/);
   const r = await c.callTool({ name: "score_words", arguments: { audio_path: "sample:ship-error", text: "ship" } });
   assert.ok(!r.isError);

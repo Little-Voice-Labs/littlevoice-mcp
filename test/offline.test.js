@@ -64,6 +64,13 @@ test("reports API errors with the code and the wait", async () => {
   assert.match(r.text, /429 daily_passage_limit: Done for today \(retry after 7 s\)/);
 });
 
+test("check_usage returns the account's report", async () => {
+  const usage = { tier: "free", minutes_used: 4.2, minutes_remaining: 25.8 };
+  reply = { status: 200, body: { littlevoice_version: "1.0.0", usage } };
+  assert.deepEqual(JSON.parse((await run("check_usage", {})).text), usage);
+  assert.equal(seen[0].url, "/v1/usage");
+});
+
 test("without a key, explains how to set one and sends nothing", async () => {
   const r = await run("expected_sounds", { text: "ship" }, {});
   assert.equal(r.error, true);

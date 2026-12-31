@@ -71,6 +71,7 @@ lv.explain(ExplainRequest.builder().audio("explanation.webm")
 lv.phonemes("ship.wav");     // heardIpa(), symbols() with timings
 lv.transcribe("read.webm");  // text(), chunks()
 lv.g2p("ship red");          // expectedIpa() for text, no audio
+lv.usage();                  // minutesRemaining(), minutesUsed(), tier()
 
 // Buy minutes
 lv.pricing();                                      // packs(), freeMinutes(); no key needed
@@ -254,6 +255,9 @@ if (u.nextExpiry() != null) {                                  // any tier, when
 `minutesUsedPeriod()` is `"lifetime"` on Free and `"calendar_month"` on Pay as you go and Custom.
 `rateUsdPerMinute()` is the rate actually paid for the call and can be a blended value such as
 `0.04333`.
+
+To check without scoring anything, call `lv.usage()`: it returns this block on its own, uses no
+minutes and works with none left. It counts as one request toward your per-minute limit.
 
 ### Configuration
 

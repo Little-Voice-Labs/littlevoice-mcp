@@ -19,7 +19,7 @@ test("every tool works over stdio against a real API", { skip: !url && "set LITT
     return JSON.parse(r.content[0].text);
   };
   try {
-    assert.equal((await client.listTools()).tools.length, 8);
+    assert.equal((await client.listTools()).tools.length, 9);
     const clips = Object.fromEntries((await run("list_samples")).map((s) => [s.audio_path, s]));
     assert.match((await run("expected_sounds", { text: "ship" })).expected_ipa, /ʃɪp/);
     const wrong = await run("score_words", { audio_path: "sample:ship-error", text: "ship", scores: true });
@@ -31,6 +31,7 @@ test("every tool works over stdio against a real API", { skip: !url && "set LITT
     const read = await run("assess_reading", { audio_path: "sample:reading", passage: clips["sample:reading"].passage });
     assert.ok(read.words.some((w) => w.result === "substitution" && w.said === "hat"));
     assert.match((await run("transcribe", { audio_path: "sample:reading" })).text, /cat/i);
+    if (env.LITTLEVOICE_API_KEY) assert.equal(typeof (await run("check_usage")).minutes_remaining, "number");
     const { prompt, key_terms } = clips["sample:explanation"];
     const ex = await run("analyze_explanation", { audio_path: "sample:explanation", prompt, key_terms });
     assert.ok(ex.key_terms.some((k) => k.said));

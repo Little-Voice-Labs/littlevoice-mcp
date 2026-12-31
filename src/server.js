@@ -125,6 +125,13 @@ export function createServer({ lv, ready } = connect(), { hosted = false } = {})
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, online(({ text }) => lv.g2p(text)));
 
+  server.registerTool("check_usage", {
+    title: "Check minutes left",
+    description: "The account's minutes used and remaining, plan and request limits. Uses no minutes.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, online(() => lv.usage()));
+
   // Claude Code lists this as a slash command: /mcp__littlevoice__build
   server.registerPrompt("build", {
     title: "Build with Little Voice",

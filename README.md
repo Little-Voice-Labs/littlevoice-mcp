@@ -5,6 +5,7 @@ Lets Claude build apps on the Little Voice speech API, and try the API on real r
 - **get_guide**: how to build an app, with the TypeScript, Python, Java and .NET SDKs
 - **list_samples**: built-in clips, so nobody has to record a child to test
 - **score_words**, **assess_reading**, **analyze_explanation**, **hear_sounds**, **transcribe**, **expected_sounds**: call the API
+- **check_usage**: minutes used and remaining
 
 ## Hosted server
 

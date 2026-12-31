@@ -9,6 +9,7 @@ Pick a method (TypeScript names; the others match):
 - phonemes: the sounds heard, with no target
 - transcribe: the words heard, with no target
 - g2p: the sounds Little Voice will expect for some text
+- usage: the account's minutes used and remaining, and its request limits
 
 Rules for every app:
 1. The API key and the SDK stay on the server. Never put the key in browser or mobile code, and never commit it. The browser sends audio to your server, and your server calls Little Voice. Sign users in and rate-limit that route: each call uses the account's minutes.

@@ -64,6 +64,7 @@ var explanation = await lv.ExplainAsync(e.Audio, e.Prompt, e.KeyTerms);
 var heard = await lv.PhonemesAsync("ship.wav");        // heard.HeardIpa "ʃɪp ɹɛd", each sound with times
 var text = await lv.TranscribeAsync("reading.webm");   // text.Text, the words heard
 var ipa = await lv.G2PAsync("ship red");               // ipa.ExpectedIpa, what the scorer compares against
+var usage = await lv.UsageAsync();                     // usage.MinutesRemaining, MinutesUsed, Tier
 var warm = await lv.WarmupAsync();                     // warm.Status "warming"; call when a user is about to record
 
 // Buying minutes
@@ -109,6 +110,7 @@ want to pass it.
 | `ExplainAsync(audio, prompt, keyTerms, ...)` | Up to 2 minutes. `prompt` (≤ 2000 characters) comes back as `Prompt` and is never used for transcription. `keyTerms` (≤ 50, each ≤ 6 words or 60 characters) go up as one JSON-list field, so a term may contain a comma; matching ignores case and simple endings ("add" matches "added"); a multi-word term must be said in order. `pauseThresholdMs:` (200-5000, server default 700). `countLikeAsFiller:` (server default false). |
 | `PhonemesAsync(audio)`, `TranscribeAsync(audio)` | `fileName:` only. |
 | `G2PAsync(text)` | — |
+| `UsageAsync()` | `GET /v1/usage`. Your account's `Usage` report on its own: minutes used and remaining, tier and request limits. Uses no minutes and works with none left; counts as one request toward your per-minute limit. |
 | `HealthAsync()` | Returns `HealthResult` for 200 and for 503 (`Status` is `loading` or `error`). |
 | `WarmupAsync()` | `POST /v1/warmup?source=sdk`. Starts the word model (used by read, transcribe and explain) so the first of those calls doesn't wait for a cold start. Returns at once; needs no API key and uses no minutes. Call it when a user is about to record. `WarmupResult.Status` is `warming`, `warm` or `skipped`; too many from one address throws `RateLimitException` at once (not retried), and a server with warm-ups off answers 404 (`ApiException`). |
 | `PricingAsync()` | `GET /v1/pricing`. Public prices: the packs on sale, their rates and the free minutes. Needs no API key. `PricingResult`: `Currency`, `PriceBookVersion`, `FreeMinutes`, `FreeMinutesNeedCard`, `Billing` (`Unit`, `MinimumSeconds`, `RoundUpToSeconds`), `Packs` (`Code`, `Name`, `Minutes`, `PriceCents`, `PriceUsd`, `RateCentsPerMinute`, `RateUsdPerMinute`), `Expiry` (`Months`, `AppliesToFreeMinutes`). 503 `pricing_unavailable` is retried. |
