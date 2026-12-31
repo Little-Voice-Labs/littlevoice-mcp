@@ -31,20 +31,9 @@ curl -fsSL https://raw.githubusercontent.com/Little-Voice-Labs/littlevoice-mcp/m
 
 Without the skill, `/mcp__littlevoice__build` does the same for building an app.
 
-## Hosted server
-
-For a quick try, or if you can't run Node, use the hosted server. It has every tool, but the audio tools accept only the built-in sample clips.
-
-```bash
-export LITTLEVOICE_API_KEY=lv_live_...
-claude mcp add littlevoice --scope user --transport http https://mcp.littlevoicelabs.com/mcp --header 'Authorization: Bearer ${LITTLEVOICE_API_KEY}'
-```
-
 ## Privacy
 
 On your computer, the API tools upload the recording you name to Little Voice and use your account's minutes. Only audio files are sent, always under a neutral file name.
-
-The hosted server passes your API key to the Little Voice API and stores neither keys nor requests. It can't receive recordings.
 
 ## Development
 
@@ -52,7 +41,7 @@ The hosted server passes your API key to the Little Voice API and stores neither
 git clone https://github.com/Little-Voice-Labs/littlevoice-mcp && cd littlevoice-mcp && npm ci
 npm test                                                # offline
 LITTLEVOICE_LIVE_URL=http://127.0.0.1:8080 npm test     # also real calls
-npm run start:http                                      # the hosted server, on http://127.0.0.1:8090/mcp
+npm run start:http                                      # over HTTP, sample clips only, on http://127.0.0.1:8090/mcp
 scripts/sync-sdks.sh <folder of SDK clones>             # update the bundled SDK and guides
 ```
 

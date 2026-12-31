@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The hosted server (mcp.littlevoicelabs.com): MCP over HTTP. Each request carries the caller's own
+// A hosted version, not running anywhere since 2026-12-31: MCP over HTTP. Each request carries the caller's own
 // API key; nothing is stored, and neither keys nor requests are logged.
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
