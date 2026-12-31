@@ -13,6 +13,9 @@ Before writing code, call get_guide (topic overview, then the SDK for the app's 
 Test with the built-in sample clips (list_samples) before asking anyone to record a child.
 Calls send the recording to the API and use the account's minutes. Scores support a teacher's judgment; never present them as a diagnosis.`;
 
+const HOSTED = `
+This is the hosted server: its audio tools take the built-in sample clips only. To try real recordings, install the local server: https://github.com/Little-Voice-Labs/littlevoice-mcp`;
+
 // Topic -> file in guides/. The language guides are the SDKs' own READMEs (scripts/sync-sdks.sh).
 export const TOPICS = {
   overview: "overview.md", typescript: "typescript.md", python: "python.md", java: "java.md", dotnet: "dotnet.md",
@@ -34,9 +37,11 @@ const guard = (fn) => async (args) => {
   }
 };
 
-export function createServer({ lv, ready } = connect()) {
-  const server = new McpServer({ name: "littlevoice", version: "0.1.0" }, { instructions: INSTRUCTIONS });
-  const audio_path = z.string().describe("Absolute path to a WAV, FLAC, MP3, M4A, OGG or WebM file on this computer, or a built-in clip such as sample:word");
+/** hosted: run for other people over HTTP, so audio_path must never reach this computer's own files. */
+export function createServer({ lv, ready } = connect(), { hosted = false } = {}) {
+  const server = new McpServer({ name: "littlevoice", version: "0.1.0" }, { instructions: hosted ? INSTRUCTIONS + HOSTED : INSTRUCTIONS });
+  const audio_path = hosted ? z.enum(Object.keys(SAMPLES)).describe("A built-in clip (see list_samples)") : z.string().describe("Absolute path to a WAV, FLAC, MP3, M4A, OGG or WebM file on this computer, or a built-in clip such as sample:word");
+  const load = (input) => loadAudio(input, { samplesOnly: hosted });
   const offline = { readOnlyHint: true, openWorldHint: false };
   // Not read-only: a call uploads a recording and uses the account's minutes.
   const upload = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true };
@@ -45,7 +50,7 @@ export function createServer({ lv, ready } = connect()) {
     if (!ready) throw new ToolError("No API key. Get one at https://littlevoicelabs.com/signup, then set LITTLEVOICE_API_KEY in this MCP server's environment (not in the chat).");
     return fn(args);
   });
-  const withAudio = (method) => online(async ({ audio_path, ...options }) => lv[method]({ ...options, ...(await loadAudio(audio_path)) }));
+  const withAudio = (method) => online(async ({ audio_path, ...options }) => lv[method]({ ...options, ...(await load(audio_path)) }));
 
   server.registerTool("get_guide", {
     title: "Get a build guide",
@@ -75,7 +80,7 @@ export function createServer({ lv, ready } = connect()) {
     },
     annotations: upload,
   }, online(async ({ audio_path, include_alignment, ...options }) => {
-    const { alignment, ...rest } = await lv.score({ ...options, ...(await loadAudio(audio_path)) });
+    const { alignment, ...rest } = await lv.score({ ...options, ...(await load(audio_path)) });
     return include_alignment ? { ...rest, alignment } : { ...rest, _mcp_note: "The API also returns alignment; set include_alignment to see it." };
   }));
 
@@ -119,6 +124,14 @@ export function createServer({ lv, ready } = connect()) {
     inputSchema: { text: z.string().min(1) },
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, online(({ text }) => lv.g2p(text)));
+
+  // Claude Code lists this as a slash command: /mcp__littlevoice__build
+  server.registerPrompt("build", {
+    title: "Build with Little Voice",
+    description: "Build an app on the Little Voice speech API",
+    argsSchema: { idea: z.string().optional().describe("What to build") },
+  }, ({ idea }) => ({ messages: [{ role: "user", content: { type: "text", text:
+    `${idea ? `Build this with Little Voice: ${idea}` : "Help me build an app with Little Voice. Ask me what it should do."}\n\nUse the littlevoice MCP tools: read get_guide (overview, then the SDK for this project's language) before writing code, and test with the clips from list_samples.` } }] }));
 
   return server;
 }

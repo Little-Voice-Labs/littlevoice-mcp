@@ -13,6 +13,7 @@
   },
   "scripts": {
     "start": "node src/server.js",
+    "start:http": "node src/http.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

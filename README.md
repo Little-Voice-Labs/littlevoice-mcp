@@ -6,7 +6,18 @@ Lets Claude build apps on the Little Voice speech API, and try the API on real r
 - **list_samples**: built-in clips, so nobody has to record a child to test
 - **score_words**, **assess_reading**, **analyze_explanation**, **hear_sounds**, **transcribe**, **expected_sounds**: call the API
 
-## Set up
+## Hosted server
+
+Nothing to install:
+
+```bash
+export LITTLEVOICE_API_KEY=lv_live_...
+claude mcp add littlevoice --scope user --transport http https://mcp.littlevoicelabs.com/mcp --header 'Authorization: Bearer ${LITTLEVOICE_API_KEY}'
+```
+
+It has every tool, but the audio tools accept only the built-in sample clips. To use your own recordings, run the server on your computer instead.
+
+## Run it on your computer
 
 Needs Node 20 or later.
 
@@ -28,15 +39,20 @@ If a tool answers "No API key", start Claude from a terminal where `LITTLEVOICE_
 
 Then ask, for example: "Build a web app where a child reads a word aloud and sees which sounds were right."
 
+Claude finds the tools by itself. In Claude Code you can also type `/mcp__littlevoice__build`, whichever server you use.
+
 ## Privacy
 
-The API tools upload the recording you name to Little Voice and use your account's minutes. Only audio files are sent, always under a neutral file name.
+The hosted server passes your API key to the Little Voice API and stores neither keys nor requests. It can't receive recordings.
+
+On your computer, the API tools upload the recording you name to Little Voice and use your account's minutes. Only audio files are sent, always under a neutral file name.
 
 ## Development
 
 ```bash
 npm test                                                # offline
 LITTLEVOICE_LIVE_URL=http://127.0.0.1:8080 npm test     # also real calls
+npm run start:http                                      # the hosted server, on http://127.0.0.1:8090/mcp
 scripts/sync-sdks.sh <folder of SDK clones>             # update the bundled SDK and guides
 ```
 

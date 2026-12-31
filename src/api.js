@@ -28,10 +28,10 @@ export function connect(env = process.env) {
 }
 
 /** A local file or built-in clip, under a neutral name: file names can contain a child's name. */
-export async function loadAudio(input) {
+export async function loadAudio(input, { samplesOnly = false } = {}) {
   const sample = SAMPLES[input];
   if (sample) return { audio: await sample.bytes(), filename: `recording${sample.ext}` };
-  if (input.startsWith("sample:")) throw new ToolError(`Unknown sample. Available: ${Object.keys(SAMPLES).join(", ")}`);
+  if (samplesOnly || input.startsWith("sample:")) throw new ToolError(`Unknown sample. Available: ${Object.keys(SAMPLES).join(", ")}`);
   if (!path.isAbsolute(input)) throw new ToolError("audio_path must be an absolute path, or a sample such as sample:word");
   let real, info;
   try {

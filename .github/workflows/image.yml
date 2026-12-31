@@ -1,0 +1,39 @@
+# Tests every push; on main, also publishes the hosted server's image, which the littlevoice repo's
+# deploy pulls (deploy/docker-compose.prod.yml there).
+name: image
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag mcp .
+      - run: docker run --rm --volume "$PWD/test:/app/test:ro" mcp node --test test/offline.test.js test/http.test.js
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/little-voice-labs/littlevoice-mcp:main
+            ghcr.io/little-voice-labs/littlevoice-mcp:${{ github.sha }}
