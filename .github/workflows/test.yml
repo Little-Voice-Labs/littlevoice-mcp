@@ -1,0 +1,15 @@
+# Tests every push, in the Docker image so the hosted version keeps working. Publishes nothing.
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag mcp .
+      - run: docker run --rm --volume "$PWD/test:/app/test:ro" mcp node --test test/offline.test.js test/http.test.js
